@@ -1,0 +1,27 @@
+﻿<Window x:Class="ScadaGUI.FilterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Filter tag values" Height="430" Width="380" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    <StackPanel Margin="15">
+        <TextBlock Text="Tag name (opciono):"/>
+        <ComboBox x:Name="TagNameCombo" Margin="0,3,0,0"/>
+
+        <TextBlock Text="Vreme od (opciono):" Margin="0,10,0,0"/>
+        <DatePicker x:Name="DateFromPicker"/>
+
+        <TextBlock Text="Vreme do (opciono):" Margin="0,10,0,0"/>
+        <DatePicker x:Name="DateToPicker"/>
+
+        <TextBlock Text="Vrednost od (opciono):" Margin="0,10,0,0"/>
+        <TextBox x:Name="ValueFromTxt"/>
+
+        <TextBlock Text="Vrednost do (opciono):" Margin="0,10,0,0"/>
+        <TextBox x:Name="ValueToTxt"/>
+
+        <TextBlock Text="Ukoliko polje ostane prazno, uslov se ne uzima u obzir prilikom filtriranja."
+                   TextWrapping="Wrap" Foreground="Gray" Margin="0,10,0,0" FontStyle="Italic"/>
+
+        <Button Style="{StaticResource AppButton}" Content="Generate TXT" Width="130" Margin="0,20,0,0" HorizontalAlignment="Left" Click="Generate_Click"/>
+    </StackPanel>
+</Window>
