@@ -200,6 +200,19 @@ namespace ScadaGUI
 
             string aiName = AnalogInputCombo.SelectedItem.ToString();
             double limit = ParseDouble(LimitValueTxt.Text, "Limit value");
+            // Granica alarma mora biti unutar opsega [LowLimit, HighLimit] samog AI taga -
+            // alarm van fizickog opsega velicine nikad ne bi mogao da se aktivira (ili bi
+            // uvek bio aktivan), pa nema smisla dozvoliti takav unos.
+            var ai = ContextClass.Instance.Tags.Local
+                .OfType<AnalogInput>()
+                .FirstOrDefault(t => t.Name == aiName);
+
+            if (ai != null && (limit < ai.LowLimit || limit > ai.HighLimit))
+            {
+                throw new Exception(
+                    $"Granica alarma ({limit}) mora biti u opsegu taga {aiName} " +
+                    $"[{ai.LowLimit} - {ai.HighLimit}].");
+            }
 
             string dirText = (DirectionCombo.SelectedItem as ComboBoxItem)?.Content?.ToString();
             AlarmDirection direction = dirText == "Below" ? AlarmDirection.Below : AlarmDirection.Above;

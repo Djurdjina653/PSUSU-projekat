@@ -8,10 +8,10 @@ using System.Text;
 
 namespace DataConcentrator
 {
-    /// <summary>
+    
     /// Ravni (flat) DTO koji opisuje jedan tag - koristi se za export/import konfiguracije u JSON formatu
     /// (dodatna funkcionalnost).
-    /// </summary>
+ 
     [DataContract]
     public class TagDto
     {
@@ -29,9 +29,9 @@ namespace DataConcentrator
         [DataMember] public double Hysteresis { get; set; }
     }
 
-    /// <summary>
-    /// Export/import konfiguracije svih tagova u JSON formatu (dodatna funkcionalnost br. 6).
-    /// </summary>
+    
+    /// Export/import konfiguracije svih tagova u JSON formatu
+   
     public static class ConfigService
     {
         public static void Export(string path, IEnumerable<Tag> tags)

@@ -7,14 +7,14 @@ using System.Threading.Tasks;
 
 namespace PLCSimulator
 {
-    /// <summary>
+   
     /// PLC Simulator
     /// 
     /// 4 x ANALOG INPUT : ADDR001 - ADDR004
     /// 4 x ANALOG OUTPUT: ADDR005 - ADDR008
     /// 4 x DIGITAL INPUT: ADDR009, ADDR011-ADDR013
     /// 4 x DIGITAL OUTPUT: ADDR010, ADDR014-ADDR016
-    /// </summary>
+   
     public class PLCSimulatorManager
     {
         private Dictionary<string, double> addressValues;
@@ -121,10 +121,10 @@ namespace PLCSimulator
             }
         }
 
-        /// <summary>
+    
         /// Citanje vrednosti iz PLC-a - zakljucano da bi se izbegli race condition-i
         /// kada vise thread-ova (po jedan za svaki skenirani tag) cita/pise istovremeno.
-        /// </summary>
+       
         public double GetAnalogValue(string address)
         {
             lock (locker)
@@ -162,9 +162,9 @@ namespace PLCSimulator
             }
         }
 
-        /// <summary>
+       
         /// Da li zadata adresa postoji u simulatoru (koristi se za validaciju unosa u GUI-ju).
-        /// </summary>
+       
         public bool HasAddress(string address)
         {
             lock (locker)
@@ -173,10 +173,10 @@ namespace PLCSimulator
             }
         }
 
-        /// <summary>
+       
         /// Vraca sve validne adrese za dati tip taga ("AI", "AO", "DI", "DO") - GUI ovo
         /// koristi da ponudi combo box sa validnim adresama umesto slobodnog teksta.
-        /// </summary>
+        
         public string[] GetAddressesForType(string tagType)
         {
             switch (tagType)
@@ -197,11 +197,11 @@ namespace PLCSimulator
             return minValue + (next * (maxValue - minValue));
         }
 
-        /// <summary>
+       
         /// Zaustavlja simulator na kooperativan nacin (postavlja "running" na false umesto
         /// da nasilno prekida niti preko Thread.Abort, sto moze da izazove zamrzavanje
         /// aplikacije prilikom gasenja).
-        /// </summary>
+       
         public void Abort()
         {
             running = false;

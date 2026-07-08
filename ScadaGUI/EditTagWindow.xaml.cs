@@ -106,6 +106,25 @@ namespace ScadaGUI
                     if (high <= low)
                         throw new Exception("High limit mora biti veci od Low limit.");
 
+                    // Ako se menjaju granice AI taga, provera da nijedan vec postojeci alarm
+                    // ne ispadne van novog opsega (isti razlog kao i pri kreiranju alarma -
+                    // alarm van fizickog opsega velicine nema smisla).
+                    if (tag is AnalogInput aiForLimitCheck)
+                    {
+                        var outOfRange = ContextClass.Instance.Alarms.Local
+                            .Where(a => a.AnalogInputName == aiForLimitCheck.Name)
+                            .Where(a => a.LimitValue < low || a.LimitValue > high)
+                            .ToList();
+
+                        if (outOfRange.Count > 0)
+                        {
+                            var opisi = string.Join(", ", outOfRange.Select(a => $"'{a.Message}' ({a.LimitValue})"));
+                            throw new Exception(
+                                $"Nove granice [{low} - {high}] bi ostavile van opsega postojece alarme: {opisi}. " +
+                                "Prvo izmenite/obrisite te alarme (dugme Details), pa tek onda granice taga.");
+                        }
+                    }
+
                     analog.LowLimit = low;
                     analog.HighLimit = high;
                     analog.Units = (UnitsTxt.Text ?? "").Trim();

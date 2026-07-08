@@ -93,7 +93,7 @@ namespace DataConcentrator
 
         public static void Shutdown()
         {
-            // NAPOMENA: namerno se NE koristi Thread.Abort() ovde. Nit koja skenira tag
+           // namerno se NE koristi Thread.Abort() ovde. Nit koja skenira tag
             // moze u tom trenutku da ceka na GUI thread (Dispatcher.Invoke), a Shutdown()
             // se poziva bas sa GUI thread-a (Window_Closing) - Abort() u toj situaciji
             // moze da "zamrzne" gasenje aplikacije i ostavi proces zakacen u memoriji
@@ -295,6 +295,7 @@ namespace DataConcentrator
         private static void ScanLoop(Tag tag)
         {
             var input = tag as IInputTag;
+            bool firstReading = true;
 
             try
             {
@@ -302,22 +303,40 @@ namespace DataConcentrator
                 {
                     double val = PLC.Instance.GetAnalogValue(tag.IOAddress);
 
-                    lock (CollectionLock)
+                    // Deadband (samo AI, "na koliku promenu velicine se reaguje"): ako se
+                    // vrednost promenila manje od deklarisanog deadband-a u odnosu na
+                    // poslednju zabelezenu vrednost, ocitavanje se ignorise - ne upisuje se
+                    // u istoriju, ne osvezava se prikaz i ne proveravaju se alarmi. Prvo
+                    // ocitavanje posle pokretanja skeniranja se uvek uzima u obzir (nema jos
+                    // prethodne vrednosti sa kojom bi se poredilo).
+                    bool significantChange = true;
+
+                    if (!firstReading && tag is AnalogInput aiForDeadband && aiForDeadband.Deadband > 0)
                     {
-                        ContextClass.Instance.TagValueHistory.Add(new TagValueHistory
-                        {
-                            TagName = tag.Name,
-                            Value = val,
-                            Time = DateTime.Now
-                        });
-                        ContextClass.Instance.SaveChanges();
+                        significantChange = Math.Abs(val - tag.Value) >= aiForDeadband.Deadband;
                     }
 
-                    TagValueUpdated?.Invoke(tag, val);
+                    firstReading = false;
 
-                    if (tag is AnalogInput ai)
+                    if (significantChange)
                     {
-                        CheckAlarms(ai, val);
+                        lock (CollectionLock)
+                        {
+                            ContextClass.Instance.TagValueHistory.Add(new TagValueHistory
+                            {
+                                TagName = tag.Name,
+                                Value = val,
+                                Time = DateTime.Now
+                            });
+                            ContextClass.Instance.SaveChanges();
+                        }
+
+                        TagValueUpdated?.Invoke(tag, val);
+
+                        if (tag is AnalogInput ai)
+                        {
+                            CheckAlarms(ai, val);
+                        }
                     }
 
                     Thread.Sleep(Math.Max(50, input.ScanTime));

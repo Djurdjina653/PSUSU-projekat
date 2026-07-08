@@ -7,10 +7,10 @@ using Microsoft.Win32;
 
 namespace ScadaGUI
 {
-    /// <summary>
+   
     /// Dodatna funkcionalnost: filtriranje podataka - korisnik bira ime taga, vremenski opseg
     /// i vrednosni opseg (sva polja opciona) i generise .txt fajl sa rezultatima.
-    /// </summary>
+    
     public partial class FilterWindow : Window
     {
         public FilterWindow()
